@@ -29,7 +29,13 @@ Ask the agent to run the [pr](skills/pr/SKILL.md) skill. The first word is the v
 
 Name the repository when it is not the current one (`--repo OWNER/NAME`). Repeat that flag for each repository you name.
 
-The agent runs `gh pr list --repo OWNER/NAME --state open`. For each open pull request it then:
+`gh pr list` returns at most 30 pull requests unless `--limit` is higher, so that command is not the list. The agent lists every open pull request with:
+
+```bash
+gh api --paginate --method GET "repos/OWNER/NAME/pulls?state=open&per_page=100" --jq '.[] | {number,title,headRefName:.head.ref,isDraft:.draft}'
+```
+
+`--paginate` follows `Link` until the last page. A page of 100 is not the end. If the command fails, sweep stops and does not continue from a partial list. For each open pull request the agent then:
 
 1. Runs `status` (one digest, no waiting).
 2. Runs `watch` when that digest has findings.

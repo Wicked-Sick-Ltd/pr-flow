@@ -99,9 +99,17 @@ work is finished and the PR is still draft, run
 before it was marked ready is stale.
 
 ## sweep
-`gh pr list --repo OWNER/NAME --state open --json number,title,headRefName,isDraft`
-for the repo (repeat with each `--repo` the user names). Run **status** on
-each listed number with that same `--repo`, then **watch** the ones with
+`gh pr list` returns at most `--limit` items, and the default is 30. One call
+is not every open pull request. List them all with `gh api --paginate`, which
+follows `Link` until there is no next page. A page of 100 is not the end.
+
+```bash
+gh api --paginate --method GET "repos/OWNER/NAME/pulls?state=open&per_page=100" --jq '.[] | {number,title,headRefName:.head.ref,isDraft:.draft}'
+```
+
+Repeat for each repository the user names. `--method GET` keeps the request a
+GET. If the command fails, stop. Do not sweep a partial list. Run **status**
+on each listed number with that same `--repo`, then **watch** the ones with
 findings and **merge** the ones the user said to merge. A finished PR that is
 still draft gets `gh pr ready <NUMBER> --repo OWNER/NAME`. Summarise as one
 table: PR, state, failures, open threads, action taken.

@@ -966,6 +966,12 @@ else
 fi
 require_text "$ROOT_DIR/skills/landing-prs/SKILL.md" "Wicked-Sick-Ltd/ai-grok-repo" "landing-prs names the old path"
 require_text "$ROOT_DIR/README.md" "returns 404" "README says the old path returns 404"
+sweep_list='gh api --paginate --method GET "repos/OWNER/NAME/pulls?state=open&per_page=100"'
+require_text "$ROOT_DIR/skills/pr/SKILL.md" "$sweep_list" "pr sweep pages every open pull request"
+require_text "$ROOT_DIR/skills/pr/SKILL.md" "the default is 30" "pr sweep names the gh pr list default"
+require_text "$ROOT_DIR/skills/pr/SKILL.md" "Do not sweep a partial list." "pr sweep refuses a partial list"
+require_text "$ROOT_DIR/skills/landing-prs/SKILL.md" "$sweep_list" "landing-prs outstanding list is paged"
+require_text "$ROOT_DIR/README.md" "$sweep_list" "README sweep example is paged"
 
 echo
 echo "$PASS passed, $FAIL failed"
