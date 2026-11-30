@@ -601,6 +601,7 @@ for skill in "$ROOT_DIR/skills/landing-prs/SKILL.md" "$ROOT_DIR/skills/pr/SKILL.
 done
 require_text "$ROOT_DIR/skills/landing-prs/SKILL.md" "Installing the plugin is not authorization." "landing-prs states install is not merge authorization"
 require_text "$ROOT_DIR/skills/landing-prs/SKILL.md" "must be ready for review" "landing-prs keeps ready-for-review"
+# shellcheck disable=SC2016  # the needle is a literal skill sentence, not a shell expansion
 require_text "$ROOT_DIR/skills/landing-prs/SKILL.md" 'Never `--admin` past a refusal.' "landing-prs refuses admin bypass"
 require_text "$ROOT_DIR/skills/pr/SKILL.md" "Installing the plugin is not" "pr states install is not merge authorization"
 require_text "$ROOT_DIR/skills/pr/SKILL.md" "Never use \`--admin\`." "pr refuses admin bypass"
@@ -813,7 +814,8 @@ single="$(actions_check "$(check_run 80 unit COMPLETED SUCCESS)" 9 80)"
 envelope "[$single]" '[]' false "" false "" >"$FIX/single-actions.json"
 log="$TMP/single-actions"
 MOCK_MODE=single-actions run_wait "$log" 4 --repo acme/widgets --no-wait --interval 60
-if [ $? -eq 0 ] && ! grep -q '/actions/jobs/' "$log"; then
+code=$?
+if [ "$code" -eq 0 ] && ! grep -q '/actions/jobs/' "$log"; then
   ok "unique Actions job is not looked up"
 else
   fail "unique Actions job is not looked up"
@@ -893,17 +895,83 @@ log="$TMP/forbid-p2-bad"
 MOCK_MODE=forbid-p2-bad run_wait "$log" 4 --repo acme/widgets --no-wait --interval 60
 expect_down "page-2 other FORBIDDEN fails closed" "$log" "poll failed 3 times" "poll returned no pull request|could not parse" $?
 
+# shellcheck disable=SC2016  # $ref, $meta and $want are literals inside the documented command
 fetch_cmd='(set -o pipefail; gh api --method GET -f ref="$ref" repos/Wicked-Sick-Ltd/pr-flow/contents/skills/landing-prs/pr-wait.sh > "$meta") && test "$(jq -r .sha < "$meta")" = "$want"'
 require_text "$ROOT_DIR/skills/landing-prs/SKILL.md" "$fetch_cmd" "landing-prs fetch command"
 require_text "$ROOT_DIR/README.md" "$fetch_cmd" "README fetch command"
 require_text "$ROOT_DIR/CHANGELOG.md" "$fetch_cmd" "CHANGELOG fetch command"
 require_text "$ROOT_DIR/skills/landing-prs/SKILL.md" "Do not download" "landing-prs does not fetch over the sibling helper"
-require_text "$ROOT_DIR/plugin.json" '"version": "1.1.4"' "plugin.json matches the helper revision"
-require_text "$ROOT_DIR/.cursor-plugin/plugin.json" '"version": "1.1.4"' "cursor plugin.json matches"
-require_text "$ROOT_DIR/.claude-plugin/plugin.json" '"version": "1.1.4"' "claude plugin.json matches"
-require_text "$ROOT_DIR/.codex-plugin/plugin.json" '"version": "1.1.4"' "codex plugin.json matches"
+require_text "$ROOT_DIR/plugin.json" '"version": "1.1.5"' "plugin.json matches the helper revision"
+require_text "$ROOT_DIR/.cursor-plugin/plugin.json" '"version": "1.1.5"' "cursor plugin.json matches"
+require_text "$ROOT_DIR/.claude-plugin/plugin.json" '"version": "1.1.5"' "claude plugin.json matches"
+require_text "$ROOT_DIR/.codex-plugin/plugin.json" '"version": "1.1.5"' "codex plugin.json matches"
+require_text "$ROOT_DIR/.cursor-plugin/plugin.json" '"logo": "assets/logo.svg"' "cursor logo is a relative path"
+require_text "$ROOT_DIR/README.md" "Stop babysitting pull requests." "README keeps the listing opening"
+require_text "$ROOT_DIR/README.md" "Changes to auth, payments, migrations, infra or secrets stop and ask you first, unless your request covered that risk." "README keeps the sensitive-change rule"
+if [ -f "$ROOT_DIR/assets/logo.svg" ]; then
+  ok "logo file exists"
+else
+  fail "logo file exists"
+fi
+if ROOT_DIR="$ROOT_DIR" python3 - <<'PY'
+import json
+import os
+import re
+from pathlib import Path
+
+root = Path(os.environ["ROOT_DIR"])
+files = [
+    root / "plugin.json",
+    root / ".cursor-plugin" / "plugin.json",
+    root / ".claude-plugin" / "plugin.json",
+    root / ".codex-plugin" / "plugin.json",
+]
+descriptions = [json.loads(path.read_text())["description"] for path in files]
+if len(set(descriptions)) != 1:
+    raise SystemExit("descriptions differ")
+if "Sweep does the same for every open PR" not in descriptions[0]:
+    raise SystemExit("description missing sweep")
+cursor = json.loads(files[1].read_text())
+claude = json.loads(files[2].read_text())
+codex = json.loads(files[3].read_text())
+root_manifest = json.loads(files[0].read_text())
+if cursor.get("logo") != "assets/logo.svg":
+    raise SystemExit("cursor logo")
+if claude.get("icon") != "./assets/logo.svg":
+    raise SystemExit("claude icon")
+if codex.get("interface", {}).get("logo") != "./assets/logo.svg":
+    raise SystemExit("codex logo")
+openai_logo = root_manifest["extensions"]["com.openai"]["interface"].get("logo")
+if openai_logo != "./assets/logo.svg":
+    raise SystemExit("root interface logo")
+if "logo" in root_manifest:
+    raise SystemExit("root manifest must not set logo; the schema rejects it")
+for skill in (root / "skills").glob("*/SKILL.md"):
+    text = skill.read_text()
+    if not text.startswith("---\n"):
+        raise SystemExit(f"no frontmatter {skill.name}")
+    end = text.find("\n---\n", 4)
+    if end < 0:
+        raise SystemExit(f"unclosed frontmatter {skill.name}")
+    frontmatter = text[4:end]
+    if not re.search(r"^name:\s+[a-z0-9-]+\s*$", frontmatter, re.M):
+        raise SystemExit(f"name {skill.name}")
+    if "description:" not in frontmatter:
+        raise SystemExit(f"description {skill.name}")
+PY
+then
+  ok "manifests share one description and a valid logo path"
+else
+  fail "manifests share one description and a valid logo path"
+fi
 require_text "$ROOT_DIR/skills/landing-prs/SKILL.md" "Wicked-Sick-Ltd/ai-grok-repo" "landing-prs names the old path"
 require_text "$ROOT_DIR/README.md" "returns 404" "README says the old path returns 404"
+sweep_list='gh api --paginate --method GET "repos/OWNER/NAME/pulls?state=open&per_page=100"'
+require_text "$ROOT_DIR/skills/pr/SKILL.md" "$sweep_list" "pr sweep pages every open pull request"
+require_text "$ROOT_DIR/skills/pr/SKILL.md" "the default is 30" "pr sweep names the gh pr list default"
+require_text "$ROOT_DIR/skills/pr/SKILL.md" "Do not sweep a partial list." "pr sweep refuses a partial list"
+require_text "$ROOT_DIR/skills/landing-prs/SKILL.md" "$sweep_list" "landing-prs outstanding list is paged"
+require_text "$ROOT_DIR/README.md" "$sweep_list" "README sweep example is paged"
 
 echo
 echo "$PASS passed, $FAIL failed"

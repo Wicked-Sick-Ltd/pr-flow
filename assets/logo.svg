@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">PR Flow</title>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14" fill="#14684F" stroke="#F4F7F5" stroke-width="3"/>
+  <g fill="#F7FBF9">
+    <circle cx="24" cy="20" r="4.5"/>
+    <circle cx="24" cy="46" r="4.5"/>
+    <circle cx="44" cy="33" r="4.5"/>
+  </g>
+  <path d="M24 24.5v17M24 33h15.5" fill="none" stroke="#F7FBF9" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

@@ -113,7 +113,7 @@ still needs reviewing. Urgency you inferred yourself is not an order.
 | "watch CI", "keep an eye on the PR", "wait for comments and fix" | steps 3–4 until clean |
 | "merge", "merge once green", "ship it", "land it" | steps 3–6 only when that request authorizes the merge; otherwise ask |
 | "did this merge?", "anything missed in the comments?" | `pr-wait.sh <PR> --repo OWNER/NAME --no-wait`, then report |
-| "check all outstanding PRs" | `gh pr list --repo OWNER/NAME`, then this table per PR |
+| "check all outstanding PRs" | `gh api --paginate --method GET "repos/OWNER/NAME/pulls?state=open&per_page=100"` (see `pr` sweep; `gh pr list` stops at its default of 30), then this table per PR |
 
 ## Rationalisations (all observed, all wrong)
 

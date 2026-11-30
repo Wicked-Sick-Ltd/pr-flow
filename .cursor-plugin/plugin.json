@@ -1,8 +1,8 @@
 {
   "name": "pr-flow",
   "displayName": "PR Flow",
-  "version": "1.1.4",
-  "description": "Skills and a Bash/gh/jq helper for creating pull requests, waiting for checks, addressing reviews and landing changes.",
+  "version": "1.1.5",
+  "description": "Your agent's pull requests, landed. PR Flow opens the PR, waits out CI and every reviewer bot, fixes what they find, and merges only when you've said so and the checks are clean. Sweep does the same for every open PR in a repo.",
   "author": {
     "name": "Wicked Sick Ltd",
     "email": "hello@wickedsick.com"
@@ -17,6 +17,7 @@
     "landing-prs",
     "pr-flow"
   ],
+  "logo": "assets/logo.svg",
   "category": "developer-tools",
   "skills": "./skills/"
 }
