@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pr-flow",
-  "version": "1.1.4",
-  "description": "Skills and a Bash/gh/jq helper for creating pull requests, waiting for checks, addressing reviews and landing changes.",
+  "version": "1.1.5",
+  "description": "Your agent's pull requests, landed. PR Flow opens the PR, waits out CI and every reviewer bot, fixes what they find, and merges only when you've said so and the checks are clean. Sweep does the same for every open PR in a repo.",
   "author": {
     "name": "Wicked Sick Ltd",
     "email": "hello@wickedsick.com"
@@ -20,10 +20,11 @@
     "com.openai": {
       "interface": {
         "displayName": "PR Flow",
-        "shortDescription": "Land pull requests",
+        "shortDescription": "Your agent's pull requests, landed.",
         "developerName": "Wicked Sick Ltd",
         "category": "Developer Tools",
-        "longDescription": "Open a pull request, wait until CI and reviewer bots finish, fix or answer every finding, and merge only when the digest is clean. Includes the landing-prs and pr skills plus pr-wait.sh."
+        "longDescription": "Your agent's pull requests, landed. PR Flow opens the PR, waits out CI and every reviewer bot, fixes what they find, and merges only when you've said so and the checks are clean. Sweep does the same for every open PR in a repo.",
+        "logo": "./assets/logo.svg"
       }
     }
   }

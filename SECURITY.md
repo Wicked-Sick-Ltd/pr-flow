@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes land on the `main` branch. The current plugin release is **1.1.0**.
+Security fixes land on the `main` branch. The current plugin release is **1.1.5**.
 
 ## Reporting a vulnerability
 

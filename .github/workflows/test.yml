@@ -20,3 +20,16 @@ jobs:
         run: bash skills/merge-attribution/merge-audit_test.sh
       - name: cloud agent install checks
         run: bash .cursor/install_test.sh
+      - name: shellcheck
+        run: |
+          if ! command -v shellcheck >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends shellcheck
+          fi
+          shellcheck -x \
+            skills/landing-prs/pr-wait.sh \
+            skills/landing-prs/pr-wait_test.sh \
+            skills/merge-attribution/merge-audit.sh \
+            skills/merge-attribution/merge-audit_test.sh \
+            .cursor/install.sh \
+            .cursor/install_test.sh
